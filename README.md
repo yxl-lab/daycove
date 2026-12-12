@@ -1,12 +1,12 @@
 # Daycove · 息屿
 
-[Website](https://yxl-lab.github.io/daycove/) · [Download for Mac](https://github.com/yxl-lab/daycove/releases/latest) · [简体中文](README.zh-Hans.md) · [How we chose the defaults](Docs/Research.md) · [Testing](Docs/Verification.md)
+**[Download for Mac · v1.0.1 DMG](https://github.com/yxl-lab/daycove/releases/download/v1.0.1/Daycove-1.0.1.dmg)** · [Website](https://yxl-lab.github.io/daycove/?lang=en) · [App preview](https://yxl-lab.github.io/daycove/?lang=en#preview) · [Website source](website/) · [简体中文](README.zh-Hans.md)
 
-A quiet place in your Mac’s notch to pause between tasks. Daycove gives you a moment to look away, change position or take a sip. Open the little tab below the camera, or the wave in the menu bar on Macs without a notch.
+[![Visit the Daycove website. An orange tabby looks out over a sunny cove.](Docs/Images/website-en.jpg)](https://yxl-lab.github.io/daycove/?lang=en)
+
+Daycove gently reminds you to drink water, rest your eyes and move. Click the tab below your Mac’s notch or the wave in the menu bar to see what’s next. Your settings and activity stay on your Mac.
 
 **macOS 13+ · Apple silicon and Intel · English and Simplified Chinese · Free and open source**
-
-<img src="Docs/Images/reminders-en.png" width="676" alt="Daycove in Minimal mode with three separate reminder switches, all off">
 
 ## Get started
 
@@ -23,6 +23,8 @@ shasum -a 256 -c Daycove-1.0.1.dmg.sha256
 ```
 
 ## A break on your terms
+
+<img src="Docs/Images/reminders-en.png" width="676" alt="Daycove in Minimal mode with three separate reminder switches, all off">
 
 | Reminder | Starting schedule | What you’ll see |
 | --- | --- | --- |
@@ -83,5 +85,9 @@ swift run --disable-sandbox --configuration release XiYuCoreTests
 ```
 
 Previews require a graphical Mac session. The packaging script creates a universal app, DMG and checksum under `dist/`. It refuses to overwrite release files. Use `--output-dir` for a second build of the same version.
+
+## Website
+
+The [English](https://yxl-lab.github.io/daycove/?lang=en) and [Chinese](https://yxl-lab.github.io/daycove/zh/) pages share a [template](website/page.html) and [media library](website/media/). See the [website guide](website/README.md) for local previews and [GitHub Pages deployment](.github/workflows/pages.yml).
 
 [MIT license](LICENSE) · [Report a problem](https://github.com/yxl-lab/daycove/issues) — please omit private activity data from reports.

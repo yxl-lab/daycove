@@ -1,12 +1,12 @@
 # 息屿 · Daycove
 
-[息屿官网](https://yxl-lab.github.io/daycove/zh/) · [下载 Mac 版](https://github.com/yxl-lab/daycove/releases/latest) · [English](README.md) · [产品与健康调研](Docs/Research.zh-Hans.md) · [测试与迭代记录](Docs/Verification.md#中文验证记录)
+**[下载 Mac 版 · v1.0.1 DMG](https://github.com/yxl-lab/daycove/releases/download/v1.0.1/Daycove-1.0.1.dmg)** · [息屿官网](https://yxl-lab.github.io/daycove/zh/) · [应用预览](https://yxl-lab.github.io/daycove/zh/#preview) · [官网源码](website/) · [English](README.md)
 
-工作时，给自己留一点喝水、看远处、换个姿势的时间。息屿常驻 Mac 刘海下缘。点一下，就能看下一次提醒和今天已经做过的事。没有刘海的 Mac 可以点菜单栏里的波浪图标。
+[![访问息屿官网。橘猫坐在一杯水旁，望向晨光里的海湾。](Docs/Images/website-zh.jpg)](https://yxl-lab.github.io/daycove/zh/)
+
+息屿在工作间隙提醒你喝水、远眺、起身活动。点击 Mac 刘海下方的小图标，就能查看下一次提醒和今天的记录。没有刘海时，点菜单栏里的波浪图标。设置和记录都留在本机。
 
 **支持 macOS 13 及以上 · Apple 芯片和 Intel 通用 · 简体中文与英文 · 免费开源**
-
-<img src="Docs/Images/reminders-zh.png" width="676" alt="开启陪伴模式后的提醒安排示例，喝水、护眼和起身活动可以分别设置">
 
 ## 安装后试一次
 
@@ -23,6 +23,8 @@ shasum -a 256 -c Daycove-1.0.1.dmg.sha256
 ```
 
 ## 选择自己的节奏
+
+<img src="Docs/Images/reminders-zh.png" width="676" alt="开启陪伴模式后的提醒安排示例，喝水、护眼和起身活动可以分别设置">
 
 | 提醒 | 预填间隔 | 提醒体验 |
 | --- | --- | --- |
@@ -78,5 +80,9 @@ swift run --disable-sandbox --configuration release XiYuCoreTests
 ```
 
 界面渲染需要 Mac 图形会话。通用版应用、DMG 与校验文件输出到 `dist/`。同版本安装包已存在时脚本会停止，可用 `--output-dir` 另选目录。
+
+## 产品官网
+
+[中文官网](https://yxl-lab.github.io/daycove/zh/)和[英文官网](https://yxl-lab.github.io/daycove/?lang=en)共用一套[页面模板](website/page.html)和[图片素材](website/media/)。本地预览方法见[官网开发说明](website/README.md)，站点通过 [GitHub Pages 自动部署](.github/workflows/pages.yml)。
 
 [MIT 开源协议](LICENSE) · [反馈问题](https://github.com/yxl-lab/daycove/issues)（请勿上传私人健康记录）
