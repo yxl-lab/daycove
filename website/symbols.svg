@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute">
+  <symbol id="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.25" ry="9.5"/><path d="M3 12h18"/></symbol>
+  <symbol id="git" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .9C5.7.9.6 6 .6 12.3c0 5 3.3 9.3 7.8 10.8.57.1.78-.24.78-.55v-2.12c-3.17.69-3.84-1.35-3.84-1.35-.52-1.31-1.26-1.66-1.26-1.66-1.03-.7.08-.69.08-.69 1.15.08 1.75 1.17 1.75 1.17 1.02 1.75 2.67 1.24 3.32.95.1-.74.4-1.24.73-1.52-2.53-.29-5.19-1.27-5.19-5.64 0-1.25.45-2.26 1.17-3.06-.12-.28-.51-1.45.11-3.02 0 0 .96-.31 3.14 1.17a10.86 10.86 0 0 1 5.7 0c2.17-1.48 3.13-1.17 3.13-1.17.62 1.57.23 2.74.11 3.02.73.8 1.17 1.81 1.17 3.06 0 4.38-2.67 5.34-5.21 5.62.41.35.77 1.05.77 2.12v3.12c0 .31.21.66.79.55a11.4 11.4 0 0 0-3.6-22.2Z"/></symbol>
+  <symbol id="apple" viewBox="0 0 24 24"><path fill="currentColor" d="M16.92 1.05c.2 1.37-.54 2.93-1.43 3.9-.94 1-2.37 1.7-3.73 1.57-.18-1.32.52-2.82 1.45-3.8.85-.91 2.42-1.62 3.71-1.67ZM20.93 17.57c-.39.95-.77 1.7-1.29 2.48-.8 1.2-1.94 2.88-3.39 2.9-1.27.01-1.59-.83-3.34-.82-1.75.01-2.12.84-3.4.82-1.44-.02-2.52-1.53-3.31-2.73-2.2-3.35-3.24-8.23-1.23-11.07 1.01-1.44 2.61-2.27 4.13-2.27 1.53 0 2.51.84 3.77.84 1.22 0 1.97-.85 3.76-.85 1.35 0 2.78.74 3.79 2.01-3.36 1.9-2.82 7.05.51 8.69Z"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+  <symbol id="waves" viewBox="0 0 34 19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.2"><path d="M2 7Q6 2 12 6T23 6Q27 2 32 5M2 14Q6 9 12 13T23 13Q27 9 32 12"/></symbol>
+  <symbol id="glass" viewBox="0 0 84 84" fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M5 57Q-2 25 24 15T68 24Q86 45 69 62T32 77Q10 76 5 57" fill="#dcf2ef"/>
+    <ellipse cx="42" cy="67" rx="23" ry="3" fill="#64ada7" opacity=".28"/>
+    <path d="M20 21h42l-6 41q-1 4-15 4t-15-4Z" fill="#f8fdfb" stroke="#226c73" stroke-width="2.3"/>
+    <path d="M25 38q9-5 16-1t16-1l-4 24q-12 5-24 0Z" fill="#61baca"/>
+    <path d="M25 38q9-5 16-1t16-1" stroke="#257d8b" stroke-width="1.8"/><path d="m32 43 1.5 11" stroke="white" stroke-width="3"/>
+    <path d="M66 2q-12 14-1 15Q77 16 66 2" fill="#62b7c6" stroke="#257780" stroke-width="1.8"/><circle cx="44" cy="45" r="2.3" fill="#f4fffd"/><circle cx="49" cy="52" r="1.6" fill="#f4fffd"/>
+  </symbol>
+  <symbol id="look" viewBox="0 0 84 84" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8 33Q18 4 45 9T78 37Q81 66 56 74T13 61Q2 47 8 33" fill="#e3f0db"/>
+    <path d="M11 43Q40 7 73 43Q43 78 11 43" fill="#fffdf6" stroke="#225c4f" stroke-width="2.5"/>
+    <circle cx="42" cy="43" r="13" fill="#70b59b" stroke="#225c4f" stroke-width="2"/><circle cx="42" cy="43" r="6.5" fill="#18514b"/><circle cx="46" cy="39" r="2.6" fill="white"/>
+    <path d="m30 21-4-6m17 3 .3-8m12 12 5-6" stroke="#27715c" stroke-width="2.8"/><path d="m70 10 2 7 6 2-6 2-2 6-2-6-6-2 6-2Z" fill="#e5a341"/>
+  </symbol>
+  <symbol id="move" viewBox="0 0 84 84" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 47Q3 22 33 12T74 29Q87 61 60 72T17 69Q7 62 6 47" fill="#ffebd6"/>
+    <circle cx="43" cy="23" r="8" fill="#f6a552" stroke="#a45228" stroke-width="2.25"/>
+    <path d="M17 21Q29 35 43 35T70 18M43 35v14m-15 20 15-20 15 20" stroke="#a45228" stroke-width="4.5"/>
+    <path d="M43 38v10" stroke="#ed8c46" stroke-width="9"/>
+    <path d="m11 27-5-2m16-11-1-5m49 16 6-2M63 14l2-5" stroke="#dd7c42" stroke-width="2.3"/>
+  </symbol>
+</svg>

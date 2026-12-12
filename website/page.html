@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="{{langTag}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{息屿 Daycove · Mac 上的喝水、护眼与活动提醒|Daycove for Mac · Water, eye rest and movement reminders}}</title>
+  <meta name="description" content="{{息屿住在 Mac 的刘海或菜单栏，轻轻提醒你喝水、远眺和活动。免费开源，所有记录都保存在本机。|A quiet companion for your Mac’s notch or menu bar. Take a sip, rest your eyes, or get moving. Free, open source and entirely on your Mac.}}">
+  <link rel="canonical" href="{{url}}">
+  <link rel="alternate" hreflang="en" href="{{root}}">
+  <link rel="alternate" hreflang="zh-Hans" href="{{root}}zh/">
+  <link rel="alternate" hreflang="x-default" href="{{root}}">
+  <meta name="theme-color" content="#fff3da">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{息屿 · Mac 上的休息伴侣|Daycove · A break companion for Mac}}">
+  <meta property="og:description" content="{{喝口水，看看远处，起来走走。|A quiet reminder to drink, look away and stretch.}}">
+  <meta property="og:image" content="{{root}}media/cover.webp">
+  <meta property="og:url" content="{{url}}">
+  <link rel="icon" type="image/png" href="{{base}}media/daycove.png">
+  <script>
+    // The language link remains usable if storage is unavailable or JavaScript is off.
+    if (document.documentElement.lang === 'en') {
+      let choice = new URLSearchParams(location.search).get('lang');
+      try { choice ||= localStorage.getItem('daycove.locale'); } catch {}
+      if (choice === 'zh' || (!choice && /^zh/i.test(navigator.language))) {
+        location.replace(new URL('zh/' + location.hash, location.href));
+      }
+    }
+  </script>
+  <link rel="preload" as="image" href="{{base}}media/cover.webp">
+  <link rel="stylesheet" href="{{base}}site.css">
+  <noscript><style>.picker,.gallery .expand { display:none; }</style></noscript>
+  <script src="{{base}}site.js" defer></script>
+</head>
+<body id="top">
+{{icons}}
+<a class="skip" href="#main">{{跳到正文|Skip to content}}</a>
+<header>
+  <nav class="wrap" aria-label="{{主导航|Main navigation}}">
+    <a class="brand" href="#top"><img src="{{base}}media/daycove.png" width="44" height="44" alt="">Daycove{{<span>息屿</span>|}}</a>
+    <div class="links">
+      <a href="#features">{{功能介绍|Features}}</a>
+      <a href="#preview">{{应用预览|App preview}}</a>
+      <a href="#faq">{{常见问题|FAQ}}</a>
+    </div>
+    <div class="tools">
+      <a class="language" href="{{other}}" hreflang="{{en|zh-Hans}}" lang="{{en|zh-Hans}}"><svg><use href="#globe"/></svg>{{English|中文}}</a>
+      <a class="github" href="{{repo}}" aria-label="GitHub"><svg><use href="#git"/></svg><span>GitHub</span></a>
+    </div>
+  </nav>
+</header>
+<main id="main">
+  <section class="hero">
+    <img class="cover" src="{{base}}media/cover.webp" fetchpriority="high" width="1817" height="866" alt="">
+    <div class="wrap">
+      <div class="intro">
+        <p class="kicker"><svg><use href="#waves"/></svg>{{免费开源的 Mac 健康伴侣|Free &amp; open source for Mac}}</p>
+        <h1>{{歇一会儿，<br>再接着忙。|A little pause<br><em>in your workday.</em>}}</h1>
+        <p class="lead">{{息屿住在 Mac 的刘海或菜单栏里，<br>轻轻提醒你喝口水、看远处、起来走走。|Daycove lives in your Mac’s notch or menu bar, with gentle reminders to drink water, rest your eyes and move.}}</p>
+        <div class="actions">
+          <a class="download" href="{{download}}"><svg><use href="#apple"/></svg>{{免费下载 Mac 版|Download for Mac}}</a>
+          <a class="guide" href="#install"><svg><use href="#book"/></svg>{{安装指南|How to install}}</a>
+        </div>
+        <p class="meta"><a href="{{release}}">v{{version}}</a><i>·</i>macOS 13+<i>·</i>{{Apple 芯片和 Intel|Apple silicon &amp; Intel}}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap features" id="features" aria-label="{{三种提醒|Three kinds of reminders}}">
+    <a href="#preview" data-show="water">
+      <svg><use href="#glass"/></svg>
+      <div><h2>{{喝口水|Take a sip}}</h2><p>{{屏幕顶部轻轻一提醒，<br>不挡住你手头的事。|A small nudge at the top of your screen stays out of the way.}}</p></div>
+    </a>
+    <a href="#preview" data-show="eyes">
+      <svg><use href="#look"/></svg>
+      <div><h2>{{看看远处|Rest your eyes}}</h2><p>{{给眼睛 20 秒看看窗外，<br>时间到了，画面自动收起。|Look out the window for 20 seconds. The timer closes itself.}}</p></div>
+    </a>
+    <a href="#preview" data-show="stretch">
+      <svg><use href="#move"/></svg>
+      <div><h2>{{动一动|Stretch a little}}</h2><p>{{站起来走几步，或坐着松松肩。<br>活动方式由你选。|Stand up and walk a few steps, or roll your shoulders in your chair.}}</p></div>
+    </a>
+  </section>
+
+  <section class="tour" id="preview">
+    <div class="wrap">
+      <p class="kicker">{{应用预览|Inside Daycove}}</p>
+      <h2>{{从刘海里探个头。|A closer look at Daycove.}}</h2>
+      <p class="sub">{{默认极简，喜欢橘猫就切换到陪伴模式。两种外观共用同一份记录。|Start in Minimal mode or invite the tabby along in Companion mode. Your history stays with you.}}</p>
+      <div class="picker" role="group" aria-label="{{选择要预览的界面|Choose a screen to preview}}">{{buttons}}</div>
+      <div class="gallery" aria-live="polite">{{gallery}}
+        <button type="button" class="expand" aria-label="{{放大界面预览|Enlarge preview}}" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 4H4v5m16 0V4h-5m0 16h5v-5M4 15v5h5"/></svg></button>
+      </div>
+      <dialog aria-label="{{界面大图|Larger preview}}">
+        <button type="button" class="close" aria-label="{{关闭|Close}}" autofocus>×</button>
+        <div class="zoom"></div>
+      </dialog>
+      <small>{{界面预览使用示例数据|Previews use sample data}}</small>
+      <noscript><a href="{{repo}}/blob/main/README{{.zh-Hans|}}.md">{{在 GitHub 查看更多界面|See more screenshots on GitHub}}</a></noscript>
+    </div>
+  </section>
+
+  <section class="wrap support" id="faq">
+    <div class="install" id="install">
+      <p class="kicker"><svg><use href="#waves"/></svg>{{安装指南|Installation}}</p>
+      <h2>{{在 Mac 上见。|See you on Mac.}}</h2>
+      <p>{{下载并打开 DMG，把息屿拖进「应用程序」。首次启动后，点「立即休息」就能体验一次，自动提醒由你按需开启。|Open the downloaded DMG and drag Daycove to Applications. Try “Rest eyes” first, then turn on just the reminders you’d like.}}</p>
+      <a class="download" href="{{download}}"><svg><use href="#apple"/></svg>{{免费下载 Mac 版|Download for Mac}}</a>
+      <div class="filelinks"><a href="{{release}}">{{版本说明|Release notes}}</a><i>·</i><a href="{{download}}.sha256">{{校验文件|Checksum}} (SHA-256)</a></div>
+    </div>
+    <div class="answers">
+      <h2>{{常见问题|Common questions}}</h2>
+      <details open>
+        <summary>{{macOS 提示无法验证开发者，怎么办？|What if macOS can’t verify the developer?}}</summary>
+        <p>{{本版采用临时签名，未经 Apple 公证。请先核对下载来源和校验值。如果信任此副本，尝试打开后，可前往「系统设置 → 隐私与安全性」，选择「仍要打开」。|This release is ad hoc signed and hasn’t been notarized by Apple. Check the source and checksum. If you trust your copy, try opening it once, then go to System Settings → Privacy &amp; Security → Open Anyway.}} <a href="https://support.apple.com/{{zh-cn|en-us}}/102445">{{查看 Apple 说明|Apple’s guide}}</a></p>
+      </details>
+      <details><summary>{{没有刘海的 Mac 能用吗？|Will it work on a Mac without a notch?}}</summary><p>{{可以。在 macOS 13 及以上的 Mac 上，息屿会在菜单栏显示波浪图标。点击就可以查看下一次提醒、补记或暂停。|Yes. Look for the wave in your menu bar on macOS 13 or later. Click to see what’s next, log a break or pause reminders.}}</p></details>
+      <details><summary>{{开会或专心工作时可以暂停吗？|Can I pause reminders for meetings?}}</summary><p>{{可以随时暂停、稍后再提醒或跳过休息。三类提醒不会同时叠弹，不会强制锁屏。还可以设置提醒时段，包括跨午夜的班次。|Yes. Pause everything from the overview, snooze a break or skip it. Reminders take turns and never lock your Mac. You can also set reminder hours, including overnight shifts.}}</p></details>
+      <details><summary>{{记录会上传吗？|Where does my activity go?}}</summary><p>{{设置和记录仅保存在这台 Mac 上，无需登录。息屿不收集遥测数据。你可以在回顾里删除单条记录，或到偏好设置里清空。|Daycove keeps settings and activity on this Mac. No accounts, analytics or cloud sync. Delete individual entries in Activity or clear your history in Settings.}}</p></details>
+      <details><summary>{{提醒间隔是固定的吗？|How were the intervals chosen?}}</summary><p>{{每个间隔和时长都可以改。预填时间是方便开始的选择，不能替代个人医疗建议。|The suggested times are starting points for your workday. Adjust any interval or duration to suit your needs. Daycove doesn’t provide medical advice.}} <a href="{{repo}}/blob/main/Docs/Research{{.zh-Hans|}}.md">{{阅读调研依据|Read the research}}</a></p></details>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">
+  <a class="brand" href="#top"><img src="{{base}}media/daycove.png" width="34" height="34" alt="">Daycove{{<span>息屿</span>|}}</a>
+  <div><a href="{{repo}}">{{源代码|Source}}</a><a href="{{repo}}/issues">{{反馈问题|Get help}}</a><a href="{{repo}}/blob/main/LICENSE">{{MIT 协议|MIT license}}</a></div>
+</div></footer>
+</body>
+</html>

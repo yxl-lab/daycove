@@ -1,6 +1,6 @@
 # Daycove · 息屿
 
-[Download for Mac](https://github.com/yxl-lab/daycove/releases/latest) · [简体中文](README.zh-Hans.md) · [How we chose the defaults](Docs/Research.md) · [Testing](Docs/Verification.md)
+[Website](https://yxl-lab.github.io/daycove/) · [Download for Mac](https://github.com/yxl-lab/daycove/releases/latest) · [简体中文](README.zh-Hans.md) · [How we chose the defaults](Docs/Research.md) · [Testing](Docs/Verification.md)
 
 A quiet place in your Mac’s notch to pause between tasks. Daycove gives you a moment to look away, change position or take a sip. Open the little tab below the camera, or the wave in the menu bar on Macs without a notch.
 

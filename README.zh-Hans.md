@@ -1,6 +1,6 @@
 # 息屿 · Daycove
 
-[下载 Mac 版](https://github.com/yxl-lab/daycove/releases/latest) · [English](README.md) · [产品与健康调研](Docs/Research.zh-Hans.md) · [测试与迭代记录](Docs/Verification.md#中文验证记录)
+[息屿官网](https://yxl-lab.github.io/daycove/zh/) · [下载 Mac 版](https://github.com/yxl-lab/daycove/releases/latest) · [English](README.md) · [产品与健康调研](Docs/Research.zh-Hans.md) · [测试与迭代记录](Docs/Verification.md#中文验证记录)
 
 工作时，给自己留一点喝水、看远处、换个姿势的时间。息屿常驻 Mac 刘海下缘。点一下，就能看下一次提醒和今天已经做过的事。没有刘海的 Mac 可以点菜单栏里的波浪图标。
 
