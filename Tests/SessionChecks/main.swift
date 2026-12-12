@@ -163,21 +163,29 @@ enum SessionChecks {
     private static func unrelatedToggleAndLanguagePreserveProgress() {
         let session = Session(quick: true)
         session.configure(.water) { $0.enabled = true; $0.intervalSeconds = 3.0 }
+        let clock = SuspendingClock()
+        let started = clock.now
         session.startClock()
         Check.runLoop(for: 0.85)
         let before = Check.remaining(session, .water)
         Check.that(before < 2.60, "progress exists before setting changes")
+        // configure() settles elapsed time synchronously. The last published
+        // value may be up to a timer tick behind, so compare with wall time
+        // on the same suspending clock, not the stale display value.
         session.configure(.eyes) { $0.enabled = true }
-        Check.close(Check.remaining(session, .water), before, tolerance: 0.10,
+        let elapsed = started.duration(to: clock.now).components
+        let expected = 3.0 - Double(elapsed.seconds) - Double(elapsed.attoseconds) / 1e18
+        let settled = Check.remaining(session, .water)
+        Check.close(settled, expected, tolerance: 0.10,
                     "enabling another reminder preserves water progress")
         session.configure(.eyes) { $0.enabled = false }
-        Check.close(Check.remaining(session, .water), before, tolerance: 0.10,
+        Check.close(Check.remaining(session, .water), settled, tolerance: 0.10,
                     "disabling another reminder preserves water progress")
         session.preferences.language = .english
-        Check.close(Check.remaining(session, .water), before, tolerance: 0.10,
+        Check.close(Check.remaining(session, .water), settled, tolerance: 0.10,
                     "language switch preserves water progress")
         session.preferences.language = .simplified
-        Check.close(Check.remaining(session, .water), before, tolerance: 0.10,
+        Check.close(Check.remaining(session, .water), settled, tolerance: 0.10,
                     "switching language back preserves water progress")
         Check.stop(session)
     }
