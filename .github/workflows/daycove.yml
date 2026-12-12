@@ -1,0 +1,89 @@
+name: Daycove
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Test and package
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Choose package version
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            if [[ ! "$GITHUB_REF_NAME" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+              echo "Release tags must be vX.Y.Z" >&2
+              exit 1
+            fi
+            version="${BASH_REMATCH[1]}"
+          else
+            version="$(plutil -extract CFBundleShortVersionString raw -o - Info.plist)"
+          fi
+          echo "DAYCOVE_VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Run reminder engine tests
+        run: swift run --disable-sandbox --configuration release XiYuCoreTests
+
+      - name: Run presence checks
+        run: ./scripts/test-presence.sh
+
+      - name: Build universal app and installer
+        run: ./scripts/package-release.sh --version "$DAYCOVE_VERSION" --universal
+
+      - name: Verify release files
+        shell: bash
+        run: |
+          codesign --verify --strict --verbose=2 dist/Daycove.app
+          lipo -verify_arch arm64 x86_64 dist/Daycove.app/Contents/MacOS/XiYuApp
+          hdiutil verify -quiet "dist/Daycove-$DAYCOVE_VERSION.dmg"
+          (cd dist && shasum -a 256 -c "Daycove-$DAYCOVE_VERSION.dmg.sha256")
+
+      - name: Save installer
+        uses: actions/upload-artifact@v6
+        with:
+          name: daycove-${{ github.run_id }}
+          path: |
+            dist/Daycove-*.dmg
+            dist/Daycove-*.dmg.sha256
+          if-no-files-found: error
+
+  release:
+    name: Publish tagged release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download verified installer
+        uses: actions/download-artifact@v6
+        with:
+          name: daycove-${{ github.run_id }}
+          path: release
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          cat > release-notes.md <<'NOTES'
+          Download the DMG and drag Daycove to Applications. The SHA-256 file
+          lets you check the download. This build is ad-hoc signed but is not
+          notarized; macOS may ask you to approve the first launch in Privacy
+          & Security.
+          NOTES
+          gh release create "$GITHUB_REF_NAME" release/*.dmg release/*.sha256 \
+            --verify-tag --title "Daycove ${GITHUB_REF_NAME#v}" \
+            --notes-file release-notes.md
