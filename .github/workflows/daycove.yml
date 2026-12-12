@@ -39,6 +39,9 @@ jobs:
       - name: Run presence checks
         run: ./scripts/test-presence.sh
 
+      - name: Run session checks
+        run: ./scripts/test-session.sh
+
       - name: Build universal app and installer
         run: ./scripts/package-release.sh --version "$DAYCOVE_VERSION" --universal
 
@@ -53,7 +56,7 @@ jobs:
       - name: Save installer
         uses: actions/upload-artifact@v6
         with:
-          name: daycove-${{ github.run_id }}
+          name: daycove-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             dist/Daycove-*.dmg
             dist/Daycove-*.dmg.sha256
@@ -70,7 +73,7 @@ jobs:
       - name: Download verified installer
         uses: actions/download-artifact@v6
         with:
-          name: daycove-${{ github.run_id }}
+          name: daycove-${{ github.run_id }}-${{ github.run_attempt }}
           path: release
 
       - name: Publish release
@@ -79,11 +82,25 @@ jobs:
         shell: bash
         run: |
           cat > release-notes.md <<'NOTES'
-          Download the DMG and drag Daycove to Applications. The SHA-256 file
-          lets you check the download. This build is ad-hoc signed but is not
-          notarized; macOS may ask you to approve the first launch in Privacy
-          & Security.
+          **macOS 13+ · Apple silicon and Intel · English / 简体中文**
+
+          Download the DMG and drag Daycove to Applications. Open Reminders
+          and turn on only what you want. The app starts in Minimal mode.
+
+          下载 DMG，将息屿拖入「应用程序」。首次打开默认使用极简模式，
+          请在「提醒安排」中按需开启提醒。
+
+          This build uses an ad hoc signature and has no Apple notarization.
+          Check the SHA-256 file and review [Apple's guidance](https://support.apple.com/en-us/102445)
+          if macOS blocks launch. Only open a copy you trust.
+
+          此版本采用临时签名，未经 Apple 公证。请核对 SHA-256。
+          如果 macOS 拦截启动，请参阅 [Apple 指南](https://support.apple.com/zh-cn/102445)，只打开你信任的副本。
           NOTES
-          gh release create "$GITHUB_REF_NAME" release/*.dmg release/*.sha256 \
-            --verify-tag --title "Daycove ${GITHUB_REF_NAME#v}" \
-            --notes-file release-notes.md
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists. Keeping its original installer and checksum."
+          else
+            gh release create "$GITHUB_REF_NAME" release/*.dmg release/*.sha256 \
+              --verify-tag --title "Daycove ${GITHUB_REF_NAME#v}" \
+              --notes-file release-notes.md --repo "$GITHUB_REPOSITORY"
+          fi

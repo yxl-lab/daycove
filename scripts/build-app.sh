@@ -8,8 +8,8 @@ usage() {
     cat <<'USAGE'
 Usage: scripts/build-app.sh [--version X.Y.Z] [--output-dir PATH] [--scratch-dir PATH] [--universal]
 
-Build an ad-hoc signed Daycove.app. By default this builds for Apple Silicon.
---universal also builds Intel and combines both executables with lipo.
+Build an ad-hoc signed Daycove.app for the current Mac architecture.
+--universal builds Apple Silicon and Intel and combines them with lipo.
 USAGE
 }
 
@@ -58,8 +58,13 @@ export CLANG_MODULE_CACHE_PATH="$scratch_dir/module-cache"
 export SWIFTPM_MODULECACHE_OVERRIDE="$scratch_dir/module-cache"
 mkdir -p "$CLANG_MODULE_CACHE_PATH"
 
-architectures=(arm64)
-if $universal; then architectures+=(x86_64); fi
+native_architecture="$(uname -m)"
+case "$native_architecture" in
+    arm64|x86_64) ;;
+    *) printf '不支持的 Mac 架构：%s\n' "$native_architecture" >&2; exit 1 ;;
+esac
+architectures=("$native_architecture")
+if $universal; then architectures=(arm64 x86_64); fi
 declare -a binaries=()
 for architecture in "${architectures[@]}"; do
     build_path="$scratch_dir/swiftpm-$architecture"
@@ -71,6 +76,8 @@ for architecture in "${architectures[@]}"; do
         --security-path "$scratch_dir/security"
         --arch "$architecture"
         --configuration release
+        -Xswiftc -gnone
+        -Xswiftc -file-prefix-map -Xswiftc "$project_dir=/Daycove"
     )
     swift build "${build_flags[@]}" --product XiYuApp
     binary_dir="$(swift build "${build_flags[@]}" --show-bin-path)"

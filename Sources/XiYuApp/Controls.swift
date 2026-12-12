@@ -18,7 +18,8 @@ struct StartButton: View {
         }
         .buttonStyle(.plain).foregroundStyle(Color.accentSea)
         .disabled(session.away || session.engine.isPaused || session.engine.activeReminder != nil)
-        .help(session.t.action(kind)).accessibilityLabel(session.t.action(kind))
+        .help(session.t.action(kind))
+        .accessibilityLabel(kind == .water ? session.t("提醒喝水","Try water reminder") : session.t.action(kind))
         .accessibilityIdentifier("start.\(kind.rawValue)")
     }
 }
@@ -171,7 +172,9 @@ struct PreferencesView: View {
             Group {
                 switch session.page {
                 case .reminders: reminders
-                case .journal: Reports(session:session)
+                case .journal:
+                    Reports(journal:session.journal, t:t, ounces:session.preferences.ounces,
+                            today:session.today.interval.start, remove:session.removeEntry).equatable()
                 case .preferences: OptionsView(session:session)
                 }
             }.frame(width:620,height:350,alignment:.top)
@@ -180,7 +183,7 @@ struct PreferencesView: View {
                     Label(t("无法保存记录，请检查本机文件。","Can't save activity. Check the local file."),systemImage:"exclamationmark.triangle")
                         .foregroundStyle(.orange)
                 } else if let id = session.lastLog {
-                    Label(t("已记录","Logged"),systemImage:"checkmark.circle.fill").foregroundStyle(Color.accentSea)
+                    Label(session.feedbackText,systemImage:"checkmark.circle.fill").foregroundStyle(Color.accentSea)
                     Button(t("撤销","Undo")) { session.removeEntry(id) }.buttonStyle(.link)
                 } else {
                     Button(action:expand) {
@@ -212,8 +215,8 @@ struct PreferencesView: View {
                     LogButton(session:session,kind:kind)
                 }
             }.padding(.horizontal,16).frame(height:62).panelBackground()
-            Text(t("点击上方的 ＋ 记录刚完成的活动。试用提醒不会打开自动开关。",
-                   "Use + to log an activity. Trying a reminder won’t turn on its schedule."))
+            Text(t("点 ＋ 记录一次。每次喝水记 \(session.glass)，可在偏好设置里调整。",
+                   "Use + to log a break or \(session.glass) of water. Change your glass size in Settings."))
                 .font(.caption).foregroundStyle(.secondary)
         }
     }
@@ -299,7 +302,10 @@ struct Overview: View {
                 }
                 Divider().padding(.top,6)
                 HStack(spacing:7) {
-                    Text(t("今天","Today")).font(.caption)
+                    if let id = session.lastLog {
+                        Button(t("撤销","Undo")) { session.removeEntry(id) }
+                            .buttonStyle(.plain).foregroundStyle(Color.accentSea).font(.caption)
+                    } else { Text(t("今天","Today")).font(.caption) }
                     Spacer()
                     ForEach(ReminderKind.allCases) { kind in
                         LogButton(session:session,kind:kind,compact:true)

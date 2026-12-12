@@ -16,7 +16,7 @@ struct NotchHandle: View {
                         .foregroundStyle(Color(rgb:0x99E2CC))
                 }
                 Text(session.engine.isPaused ? t("暂停","Paused") :
-                        session.quiet ? t("静音","Quiet") : session.upcoming?.1.countdown ?? t.app)
+                        session.quiet ? t("免打扰","Quiet") : session.upcoming?.1.countdown ?? t.app)
                     .foregroundStyle(.white).monospacedDigit()
                 if hovering { Image(systemName:"chevron.down").foregroundStyle(.white) }
             }.font(.system(size:11,weight:.medium))
@@ -58,14 +58,14 @@ struct BreakView: View {
         min(1,max(0,seconds / session.engine.settings.configuration(for:kind).durationSeconds))
     }
     private var prompt: String {
-        if kind == .eyes { return t("把目光移开屏幕，看看远处的风景","Look away from the screen. Find something in the distance.") }
+        if kind == .eyes { return t("把目光移开屏幕，看看远处的风景","Rest your gaze on something far away.") }
         if session.preferences.seated {
             if fraction > 0.66 { return t("坐稳，轻轻放松双肩","Sit comfortably and let your shoulders drop.") }
             if fraction > 0.33 { return t("慢慢张开手指，再放松","Spread your fingers gently, then relax your hands.") }
             return t("让双手自然垂下，放松手腕","Let your arms hang loosely. Relax your wrists.")
         }
         if fraction > 0.66 { return t("慢慢站起来，舒展一下双臂","Stand up slowly and stretch your arms.") }
-        if fraction > 0.33 { return t("轻轻向后绕肩，动作以舒适为度","Gently roll your shoulders back, as far as feels comfortable.") }
+        if fraction > 0.33 { return t("轻轻向后绕肩，动作以舒适为度","Gently roll your shoulders back.") }
         return t("走几步，放松手腕和脚踝","Take a few steps. Let your arms swing freely.")
     }
     var body: some View {
@@ -93,7 +93,8 @@ struct BreakView: View {
                             .monospacedDigit().accessibilityLabel(t("还剩 \(Int(ceil(seconds))) 秒","\(Int(ceil(seconds))) seconds left"))
                     }.frame(width:compact ? 155 : 226,height:compact ? 155 : 226)
                     Text(prompt).font(.system(size:compact ? 21 : 26,weight:.medium))
-                        .multilineTextAlignment(.center).frame(maxWidth:720).padding(.horizontal,20)
+                        .multilineTextAlignment(.center).frame(maxWidth: min(620, geo.size.width * 0.48))
+                        .padding(.horizontal,20).shadow(color:.black.opacity(0.45),radius:4)
                     HStack(spacing:14) {
                         Button(action:session.confirm) {
                             Text(t("已完成","Done")).padding(.horizontal,23).frame(height:39)

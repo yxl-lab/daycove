@@ -29,7 +29,7 @@ enum AppLanguage: String, Codable, CaseIterable {
     }
     func action(_ kind: ReminderKind) -> String {
         switch kind {
-        case .water: return self("提醒喝水", "Try reminder")
+        case .water: return self("提醒喝水", "Water nudge")
         case .eyes: return self("立即休息", "Rest eyes")
         case .stretch: return self("开始伸展", "Stretch now")
         }

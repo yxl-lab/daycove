@@ -2,12 +2,19 @@ import SwiftUI
 import XiYuCore
 
 /// A local, descriptive record of actions. It deliberately has no targets or score.
-struct Reports: View {
-    @ObservedObject var session: Session
+struct Reports: View, Equatable {
+    let journal: HealthJournal
+    let t: AppLanguage
+    let ounces: Bool
+    let today: Date
+    let remove: (UUID) -> Void
+    static func == (lhs: Reports, rhs: Reports) -> Bool {
+        lhs.today == rhs.today && lhs.t == rhs.t && lhs.ounces == rhs.ounces && lhs.journal == rhs.journal
+    }
     @State private var period: JournalPeriod = .day
     @State private var anchor = Date()
+    @State private var pendingRemoval: UUID?
 
-    private var t: AppLanguage { session.t }
     private var calendar: Calendar { .autoupdatingCurrent }
 
     private struct Snapshot {
@@ -15,60 +22,42 @@ struct Reports: View {
         let previous: JournalSummary
         let trend: [JournalSummary]
         let entries: [JournalEntry]
-        let timedRestSeconds: [ReminderKind: Int]
     }
 
     private func snapshot() -> Snapshot {
-        let trend = session.journal.trend(period: period, endingAt: anchor,
+        let trend = journal.trend(period: period, endingAt: anchor,
                                           count: period == .day ? 7 : 6, calendar: calendar)
         let current = trend[trend.count - 1]
         let previous = trend[trend.count - 2]
-        let entries = session.journal.entries
+        let entries = journal.entries
             .filter { current.interval.start <= $0.at && $0.at < current.interval.end }
             .sorted { $0.at > $1.at }
-        var timedRestSeconds: [ReminderKind: Int] = [:]
-        for entry in entries where entry.outcome == .completed && entry.kind != .water {
-            timedRestSeconds[entry.kind, default: 0] += entry.durationSeconds ?? 0
-        }
         return Snapshot(current: current, previous: previous, trend: trend,
-                        entries: entries, timedRestSeconds: timedRestSeconds)
+                        entries: entries)
     }
 
     var body: some View {
         let data = snapshot()
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                heading
+            LazyVStack(alignment: .leading, spacing: 11) {
                 periodControls(data.current)
                 summaryCards(data)
                 outcomeStrip(data.current)
                 trendCard(data.trend)
                 recordsCard(data.entries)
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 17)
+            .padding(.horizontal, 3)
+            .padding(.top, 3)
             .padding(.bottom, 24)
         }
         .frame(width: 620, height: 350)
-        .background(Color(nsColor: .windowBackgroundColor))
-    }
-
-    private var heading: some View {
-        HStack(alignment: .firstTextBaseline) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(t("健康回顾", "Activity"))
-                    .font(.system(size: 21, weight: .semibold, design: .rounded))
-                    .foregroundStyle(.primary)
-                Text(t("只记录真实发生的喝水与休息", "A gentle record of water and breaks"))
-                    .font(.system(size: 11))
-                    .foregroundStyle(.secondary)
-            }
-            Spacer()
-            Text(t("仅存于这台 Mac", "Stored only on this Mac"))
-                .font(.system(size: 10, weight: .medium))
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 9).padding(.vertical, 5)
-                .background(Color(nsColor: .controlBackgroundColor), in: Capsule())
+        .onChange(of: today) { _ in anchor = Date() }
+        .confirmationDialog(t("删除这条记录？","Delete this entry?"),
+                            isPresented: Binding(get: { pendingRemoval != nil },
+                                                 set: { if !$0 { pendingRemoval = nil } }),
+                            titleVisibility: .visible, presenting: pendingRemoval) { id in
+            Button(t("删除","Delete"), role: .destructive) { remove(id) }
+            Button(t("取消","Cancel"), role: .cancel) {}
         }
     }
 
@@ -83,6 +72,7 @@ struct Reports: View {
             .labelsHidden()
             .frame(width: 184)
             .accessibilityIdentifier("report.period")
+            .onChange(of: period) { _ in anchor = Date() }
             Spacer(minLength: 4)
             Button { move(-1, from: current) } label: {
                 Image(systemName: "chevron.left")
@@ -94,7 +84,7 @@ struct Reports: View {
             Text(periodLabel(current.interval))
                 .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(.primary)
-                .frame(minWidth: 140)
+                .frame(minWidth: 170)
                 .lineLimit(1)
             Button { move(1, from: current) } label: {
                 Image(systemName: "chevron.right")
@@ -113,11 +103,11 @@ struct Reports: View {
     private func summaryCards(_ data: Snapshot) -> some View {
         HStack(spacing: 9) {
             metricCard(kind: .water, title: t("已记录喝水", "Water logged"),
-                       value: t.volume(data.current.waterMilliliters, ounces: session.preferences.ounces),
+                       value: t.volume(data.current.waterMilliliters, ounces: ounces),
                        detail: t("确认 \(confirmedCount(.water, in: data.current)) 次",
                                  "\(confirmedCount(.water, in: data.current)) \(confirmedCount(.water, in: data.current) == 1 ? "drink" : "drinks") logged"),
                        comparison: deltaText(data.current.waterMilliliters - data.previous.waterMilliliters,
-                                             unit: session.preferences.ounces ? t(" 美制液盎司", " fl oz") : " mL",
+                                             unit: ounces ? t(" 美制液盎司", " fl oz") : " mL",
                                              isWater: true))
             metricCard(kind: .eyes, title: t("护眼休息", "Eye rests"),
                        value: breakCountText(confirmedCount(.eyes, in: data.current)),
@@ -144,13 +134,12 @@ struct Reports: View {
                 .lineLimit(1).minimumScaleFactor(0.8)
             Text(detail)
                 .font(.system(size: 11)).foregroundStyle(.secondary)
-                .lineLimit(2)
-                .frame(height: 27, alignment: .topLeading)
+                .lineLimit(1).minimumScaleFactor(0.8)
             Text(comparison)
                 .font(.system(size: 10)).foregroundStyle(.secondary)
-                .lineLimit(1)
+                .lineLimit(1).minimumScaleFactor(0.82)
         }
-        .frame(maxWidth: .infinity, minHeight: 105, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: 83, alignment: .leading)
         .padding(11)
         .background(Color(nsColor: .controlBackgroundColor),
                     in: RoundedRectangle(cornerRadius: 13, style: .continuous))
@@ -177,7 +166,7 @@ struct Reports: View {
     private func trendCard(_ trend: [JournalSummary]) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text(t("最近的记录", "Recent activity"))
+                Text(t("已确认的活动次数", "Activities logged"))
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(.primary)
                 Spacer()
@@ -209,9 +198,6 @@ struct Reports: View {
                     .frame(maxWidth: .infinity)
                 }
             }
-            Text(t("你主动确认的喝水与休息", "Water and breaks you logged"))
-                .font(.system(size: 10))
-                .foregroundStyle(.secondary)
         }
         .padding(13)
         .background(Color(nsColor: .controlBackgroundColor),
@@ -228,7 +214,7 @@ struct Reports: View {
     }
 
     private func recordsCard(_ entries: [JournalEntry]) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+        LazyVStack(alignment: .leading, spacing: 0) {
             HStack {
                 Text(t("记录详情", "Record details"))
                     .font(.system(size: 13, weight: .semibold))
@@ -276,7 +262,7 @@ struct Reports: View {
                 HStack(spacing: 6) {
                     Text(entry.source == .manual ? t("手动记录", "Added manually") : t("提醒记录", "Reminder"))
                     if let amount = entry.waterMilliliters {
-                        Text("· " + t.volume(amount, ounces: session.preferences.ounces))
+                        Text("· " + t.volume(amount, ounces: ounces))
                     }
                     if let seconds = entry.durationSeconds {
                         Text("· " + durationText(seconds))
@@ -288,7 +274,7 @@ struct Reports: View {
             Spacer(minLength: 5)
             Text(entryTime(entry.at))
                 .font(.system(size: 10)).foregroundStyle(.secondary)
-            Button { session.removeEntry(entry.id) } label: {
+            Button { pendingRemoval = entry.id } label: {
                 Image(systemName: "trash")
                     .font(.system(size: 10))
                     .foregroundStyle(.secondary)
@@ -327,9 +313,11 @@ struct Reports: View {
 
     private func timedDetail(_ kind: ReminderKind, data: Snapshot) -> String {
         let count = data.current.count(kind: kind, outcome: .completed)
-        let duration = durationText(data.timedRestSeconds[kind, default: 0])
-        return t("计时结束 \(count) 次\n计时休息 \(duration)",
-                 "Timer ended: \(count)\nTimed rest: \(duration)")
+        let duration = durationText(data.current.restSeconds(for: kind))
+        if count == 0 && data.current.restSeconds(for:kind) == 0 {
+            return t("暂无计时记录","No timed breaks")
+        }
+        return t("计时 \(duration) · 到时 \(count) 次", "\(duration) timed · \(count) ended")
     }
 
     private func countComparison(_ kind: ReminderKind, data: Snapshot) -> String {
@@ -339,7 +327,7 @@ struct Reports: View {
 
     private func deltaText(_ change: Int, unit: String, isWater: Bool = false) -> String {
         let value: String
-        if isWater && session.preferences.ounces {
+        if isWater && ounces {
             value = t.volume(abs(change), ounces: true)
         } else {
             value = "\(abs(change))\(unit)"

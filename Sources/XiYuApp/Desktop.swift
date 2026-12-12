@@ -107,7 +107,9 @@ final class Desktop: NSObject {
               app.processIdentifier != ProcessInfo.processInfo.processIdentifier else { return }
         closeOverview()
         // A deliberate switch should immediately reveal the chosen app.
-        if let presented, presented != .water { session.dismissForSwitch() }
+        if let presented, presented != .water, app.activationPolicy == .regular {
+            session.dismissForSwitch()
+        }
     }
 
     private func preferencesContent() -> NSView {

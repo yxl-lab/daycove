@@ -64,7 +64,7 @@ mkdir -p "$staging_dir/content"
 ditto "$app_path" "$staging_dir/content/Daycove.app"
 ln -s /Applications "$staging_dir/content/Applications"
 
-hdiutil create -quiet -volname "Daycove $version" -srcfolder "$staging_dir/content" \
+hdiutil create -volname "Daycove $version" -srcfolder "$staging_dir/content" \
     -format UDZO "$staging_dir/$dmg_name"
 hdiutil verify -quiet "$staging_dir/$dmg_name"
 mv "$staging_dir/$dmg_name" "$dmg_path"

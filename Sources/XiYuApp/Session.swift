@@ -43,7 +43,7 @@ final class Session: ObservableObject {
         didSet {
             guard preferences != oldValue else { return }
             if oldValue.language != preferences.language { optionsChanged?(preferences.language) }
-            if !quick { defaults.set(try? JSONEncoder().encode(preferences), forKey: Self.optionsKey) }
+            if !inMemory { defaults.set(try? JSONEncoder().encode(preferences), forKey: Self.optionsKey) }
             quiet = preferences.isQuiet(at: Date())
             sync()
         }
@@ -59,6 +59,7 @@ final class Session: ObservableObject {
     private var startDuration: TimeInterval = 0
     private(set) var startedByUser = false
     let quick: Bool
+    private let inMemory: Bool
     private let clock = SuspendingClock()
     private var baseline: SuspendingClock.Instant?
     private var timer: Timer?
@@ -69,8 +70,16 @@ final class Session: ObservableObject {
     var snoozeDelay: TimeInterval { quick ? 5 : 300 }
     var enabled: Bool { ReminderKind.allCases.contains { engine.remainingSeconds(for: $0) != nil } }
     var glass: String { t.volume(preferences.glassML, ounces: preferences.ounces) }
+    var feedbackText: String {
+        guard let lastLog, let last = journal.entries.last(where: { $0.id == lastLog }) else {
+            return t("已记录","Logged")
+        }
+        let name = last.waterMilliliters.map { t.volume($0, ounces: preferences.ounces) } ?? t.name(last.kind)
+        return t("已记录 · \(name)", "Logged · \(name)")
+    }
 
-    init(quick: Bool) {
+    init(quick: Bool, inMemory: Bool = false) {
+        self.inMemory = quick || inMemory
         self.quick = quick
         var settings = ReminderSettings()
         var options = Preferences()
@@ -78,7 +87,7 @@ final class Session: ObservableObject {
             settings.water = .init(enabled: false, intervalSeconds: 8, durationSeconds: 4)
             settings.eyes = .init(enabled: false, intervalSeconds: 12, durationSeconds: 8)
             settings.stretch = .init(enabled: false, intervalSeconds: 18, durationSeconds: 9)
-        } else {
+        } else if !inMemory {
             if let data = UserDefaults.standard.data(forKey: Self.key),
                let saved = try? JSONDecoder().decode(ReminderSettings.self, from: data) {
                 settings = saved
@@ -91,7 +100,7 @@ final class Session: ObservableObject {
         preferences = options
         quiet = options.isQuiet(at: Date())
         engine = ReminderEngine(settings: settings)
-        if !quick {
+        if !self.inMemory {
             if defaults.bool(forKey: Self.pauseKey) { engine.pause() }
             do { journal = try store.load() }
             catch { failedToLoad = true; storageError = true }
@@ -123,13 +132,13 @@ final class Session: ObservableObject {
         guard settings != engine.settings else { return }
         tick()
         engine.updateSettings(settings)
-        if !quick { defaults.set(try? JSONEncoder().encode(engine.settings), forKey: Self.key) }
+        if !inMemory { defaults.set(try? JSONEncoder().encode(engine.settings), forKey: Self.key) }
         sync()
     }
 
     func togglePause() {
         if engine.isPaused { engine.resume() } else { engine.pause() }
-        if !quick { defaults.set(engine.isPaused, forKey: Self.pauseKey) }
+        if !inMemory { defaults.set(engine.isPaused, forKey: Self.pauseKey) }
         sync()
     }
 
@@ -145,7 +154,7 @@ final class Session: ObservableObject {
         startedByUser = true
         sync()
     }
-    func dismissForSwitch() { engine.skipActive(); sync() }
+    func dismissForSwitch() { finish(.skipped) }
     func skip() { finish(.skipped) }
     func confirm() { finish(.confirmed) }
     func snooze() { finish(.snoozed) }
@@ -193,7 +202,7 @@ final class Session: ObservableObject {
     private func persist(_ next: HealthJournal) -> Bool {
         guard !failedToLoad else { return false }
         do {
-            if !quick { try store.save(next) }
+            if !inMemory { try store.save(next) }
             journal = next
             refreshDay()
             storageError = false
@@ -247,7 +256,9 @@ final class Session: ObservableObject {
         guard !quiet || active != nil else { return }
         let delta = previous.duration(to: now).components
         let seconds = Double(delta.seconds) + Double(delta.attoseconds) / 1e18
-        guard seconds > 0, seconds < 8 || active != nil else { return }
+        // The suspending clock already excludes system sleep. Keep quiet reading
+        // time even when macOS coalesces timer callbacks for a background app.
+        guard seconds > 0 else { return }
         let events = engine.advance(by: seconds)
         if let active, engine.activeReminder == nil { record(active, outcome: .completed) }
         if !events.isEmpty { sync() }

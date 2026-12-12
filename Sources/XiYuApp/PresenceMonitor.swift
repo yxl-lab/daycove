@@ -16,13 +16,28 @@ final class PresenceMonitor: NSObject {
     }
 
     private let onChange: (Bool) -> Void
+    private let systemPausedOverride: (() -> Bool)?
+    private let clockOverride: (() -> ContinuousClock.Instant)?
+    private let clock = ContinuousClock()
     private var signals: Set<PauseSignal> = []
     private var timer: Timer?
     private var lastReported: Bool?
-    private var clearSamples = 0
+    private var clearSince: ContinuousClock.Instant?
 
     init(onChange: @escaping (Bool) -> Void) {
         self.onChange = onChange
+        systemPausedOverride = nil
+        clockOverride = nil
+        super.init()
+    }
+
+    /// A process-local probe lets notification checks run on a locked or headless Mac.
+    init(systemPaused: @escaping () -> Bool,
+         monotonicNow: @escaping () -> ContinuousClock.Instant,
+         onChange: @escaping (Bool) -> Void) {
+        self.onChange = onChange
+        systemPausedOverride = systemPaused
+        clockOverride = monotonicNow
         super.init()
     }
 
@@ -70,7 +85,7 @@ final class PresenceMonitor: NSObject {
         NSWorkspace.shared.notificationCenter.removeObserver(self)
         NotificationCenter.default.removeObserver(self)
         signals.removeAll()
-        clearSamples = 0
+        clearSince = nil
         lastReported = nil
     }
 
@@ -115,23 +130,30 @@ final class PresenceMonitor: NSObject {
     private func refresh() {
         guard timer != nil else { return }
 
-        let shouldPause = !signals.isEmpty
-            || !NSApp.isProtectedDataAvailable
-            || !isCurrentSessionOnConsole()
-            || areAllScreensAsleep()
-            || isLoginWindowOnScreen()
+        let shouldPause = !signals.isEmpty || (systemPausedOverride?() ?? systemShouldPause())
 
         if shouldPause {
-            clearSamples = 0
+            clearSince = nil
             publish(true)
         } else if lastReported == true {
-            // Wait for two clear observations after wake/unlock, so a transient
-            // wake signal cannot show a reminder over the still-visible lock UI.
-            clearSamples += 1
-            if clearSamples >= 2 { publish(false) }
+            // Several wake notifications can arrive in one instant. Require one
+            // full second of clear monotonic time, even if they cause many polls.
+            let now = clockOverride?() ?? clock.now
+            if let clearSince {
+                if clearSince.duration(to: now) >= .seconds(1) { publish(false) }
+            } else {
+                clearSince = now
+            }
         } else {
             publish(false)
         }
+    }
+
+    private func systemShouldPause() -> Bool {
+        !NSApp.isProtectedDataAvailable
+            || !isCurrentSessionOnConsole()
+            || areAllScreensAsleep()
+            || isLoginWindowOnScreen()
     }
 
     private func publish(_ paused: Bool) {
@@ -168,19 +190,12 @@ final class PresenceMonitor: NSObject {
             [.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID
         ) as? [[String: Any]] else { return false }
 
-        let loginWindowPIDs = Set(NSWorkspace.shared.runningApplications
-            .filter(isLoginWindow)
-            .map(\.processIdentifier))
-
         // `kCGWindowOwnerName` identifies the owning process; `kCGWindowName`
         // (the window title) is intentionally never queried. A size threshold
         // avoids treating tiny loginwindow helper windows as the lock screen.
         return windows.contains { window in
             let owner = window[kCGWindowOwnerName as String] as? String
-            let ownerPID = (window[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value
-            let ownedByLoginWindow = owner == "loginwindow"
-                || ownerPID.map(loginWindowPIDs.contains) == true
-            guard ownedByLoginWindow,
+            guard owner == "loginwindow",
                   let bounds = window[kCGWindowBounds as String] as? [String: Any] else {
                 return false
             }

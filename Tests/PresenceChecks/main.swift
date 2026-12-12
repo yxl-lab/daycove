@@ -35,11 +35,16 @@ struct PresenceChecks {
     @MainActor
     static func main() async throws {
         _ = NSApplication.shared
+        // Machine and clock sampling are replaced in this process, so the test
+        // is deterministic even if CI is headless, locked, or heavily loaded.
+        var simulatedSystemPause = false
+        var simulatedNow = ContinuousClock().now
         var changes: [Bool] = []
-        let monitor = PresenceMonitor { changes.append($0) }
+        let monitor = PresenceMonitor(systemPaused: { simulatedSystemPause },
+                                      monotonicNow: { simulatedNow }) { changes.append($0) }
         monitor.start()
         try await settle()
-        try expect(changes, [false], "start in the available test session")
+        try expect(changes, [false], "start in the simulated available session")
 
         postWorkspace(NSWorkspace.willSleepNotification)
         try await settle()
@@ -55,11 +60,21 @@ struct PresenceChecks {
 
         postWorkspace(NSWorkspace.sessionDidBecomeActiveNotification)
         try await settle()
-        try expect(changes, [false, true], "first clear sample is held")
+        try expect(changes, [false, true], "clear state starts the stable interval")
 
+        for _ in 0..<20 {
+            postApplication(NSApplication.didChangeScreenParametersNotification)
+        }
+        try await settle()
+        try expect(changes, [false, true], "rapid clear notifications cannot resume")
+        simulatedNow = simulatedNow.advanced(by: .milliseconds(999))
         postApplication(NSApplication.didChangeScreenParametersNotification)
         try await settle()
-        try expect(changes, [false, true, false], "second clear sample resumes")
+        try expect(changes, [false, true], "less than one second clear remains paused")
+        simulatedNow = simulatedNow.advanced(by: .milliseconds(1))
+        postApplication(NSApplication.didChangeScreenParametersNotification)
+        try await settle()
+        try expect(changes, [false, true, false], "one stable second resumes")
 
         postApplication(.NSApplicationProtectedDataWillBecomeUnavailable)
         try await settle()
@@ -72,16 +87,47 @@ struct PresenceChecks {
 
         postWorkspace(NSWorkspace.screensDidWakeNotification)
         try await settle()
-        try expect(changes, [false, true, false, true], "screen wake is held for a clear sample")
+        try expect(changes, [false, true, false, true], "screen wake starts a new stable interval")
 
         postApplication(NSApplication.didChangeScreenParametersNotification)
         try await settle()
-        try expect(changes, [false, true, false, true, false], "screen wake resumes after second sample")
+        try expect(changes, [false, true, false, true], "second instant sample cannot resume")
+        simulatedNow = simulatedNow.advanced(by: .seconds(1))
+        postApplication(NSApplication.didChangeScreenParametersNotification)
+        try await settle()
+        try expect(changes, [false, true, false, true, false], "screen wake resumes after stable time")
+
+        simulatedSystemPause = true
+        postApplication(NSApplication.didChangeScreenParametersNotification)
+        try await settle()
+        try expect(changes, [false, true, false, true, false, true], "system probe pauses")
+        simulatedSystemPause = false
+        postApplication(NSApplication.didChangeScreenParametersNotification)
+        try await settle()
+        try expect(changes, [false, true, false, true, false, true], "probe clearing still waits")
+        simulatedNow = simulatedNow.advanced(by: .milliseconds(900))
+        postApplication(NSApplication.didChangeScreenParametersNotification)
+        try await settle()
+        try expect(changes, [false, true, false, true, false, true], "probe still paused before one second")
+        simulatedSystemPause = true
+        postApplication(NSApplication.didChangeScreenParametersNotification)
+        try await settle()
+        simulatedSystemPause = false
+        postApplication(NSApplication.didChangeScreenParametersNotification)
+        try await settle()
+        simulatedNow = simulatedNow.advanced(by: .milliseconds(100))
+        postApplication(NSApplication.didChangeScreenParametersNotification)
+        try await settle()
+        try expect(changes, [false, true, false, true, false, true], "new pause resets stable interval")
+        simulatedNow = simulatedNow.advanced(by: .milliseconds(900))
+        postApplication(NSApplication.didChangeScreenParametersNotification)
+        try await settle()
+        try expect(changes, [false, true, false, true, false, true, false], "probe resumes after stable time")
 
         monitor.stop()
         postWorkspace(NSWorkspace.willSleepNotification)
         try await settle()
-        try expect(changes, [false, true, false, true, false], "stopped monitor ignores notifications")
+        try expect(changes, [false, true, false, true, false, true, false], "stopped monitor ignores notifications")
         print("PresenceMonitor process-local checks passed")
     }
 }
