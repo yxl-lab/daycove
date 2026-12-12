@@ -49,7 +49,7 @@ jobs:
         shell: bash
         run: |
           codesign --verify --strict --verbose=2 dist/Daycove.app
-          lipo -verify_arch arm64 x86_64 dist/Daycove.app/Contents/MacOS/XiYuApp
+          lipo dist/Daycove.app/Contents/MacOS/XiYuApp -verify_arch arm64 x86_64
           hdiutil verify -quiet "dist/Daycove-$DAYCOVE_VERSION.dmg"
           (cd dist && shasum -a 256 -c "Daycove-$DAYCOVE_VERSION.dmg.sha256")
 
