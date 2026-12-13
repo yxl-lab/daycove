@@ -8,7 +8,8 @@ usage() {
     cat <<'USAGE'
 Usage: scripts/package-release.sh [--version X.Y.Z] [--output-dir PATH] [--scratch-dir PATH] [--universal]
 
-Build Daycove.app, a drag-to-Applications DMG, and its SHA-256 checksum.
+Build an ad hoc Daycove.app, a test DMG, and its SHA-256 checksum.
+For public downloads, use scripts/notarize-release.sh instead.
 Existing DMG/checksum files are never overwritten; choose a new version for
 the next release or remove an old local package explicitly.
 USAGE
@@ -60,13 +61,7 @@ codesign --verify --strict --verbose=2 "$app_path"
 
 staging_dir="$(mktemp -d "$output_dir/.daycove-dmg-staging.XXXXXX")"
 trap 'rm -rf "$staging_dir"' EXIT
-mkdir -p "$staging_dir/content"
-ditto "$app_path" "$staging_dir/content/Daycove.app"
-ln -s /Applications "$staging_dir/content/Applications"
-
-hdiutil create -volname "Daycove $version" -srcfolder "$staging_dir/content" \
-    -format UDZO "$staging_dir/$dmg_name"
-hdiutil verify -quiet "$staging_dir/$dmg_name"
+"$project_dir/scripts/create-dmg.sh" "$app_path" "$staging_dir/$dmg_name"
 mv "$staging_dir/$dmg_name" "$dmg_path"
 (
     cd "$output_dir"

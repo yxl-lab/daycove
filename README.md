@@ -84,7 +84,9 @@ swift run --disable-sandbox --configuration release XiYuCoreTests
 ./scripts/package-release.sh --universal
 ```
 
-Previews require a graphical Mac session. The packaging script creates a universal app, DMG and checksum under `dist/`. It refuses to overwrite release files. Use `--output-dir` for a second build of the same version.
+Previews require a graphical Mac session. The packaging script creates an ad hoc test app, DMG and checksum under `dist/`. Use `--output-dir` for a second build of the same version.
+
+Maintainers can follow the [Developer ID signing and notarization guide](Docs/Signing.md#english) for public downloads. Tags run tests only. GitHub Actions also checks each newly published installer on a fresh Mac.
 
 ## Website
 

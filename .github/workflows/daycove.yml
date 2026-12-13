@@ -4,6 +4,8 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+  release:
+    types: [published]
 
 permissions:
   contents: read
@@ -11,6 +13,7 @@ permissions:
 jobs:
   verify:
     name: Test and package
+    if: github.event_name != 'release'
     runs-on: macos-15
     timeout-minutes: 40
     steps:
@@ -42,7 +45,7 @@ jobs:
       - name: Run session checks
         run: ./scripts/test-session.sh
 
-      - name: Build universal app and installer
+      - name: Build universal app and test installer
         run: ./scripts/package-release.sh --version "$DAYCOVE_VERSION" --universal
 
       - name: Verify release files
@@ -53,54 +56,40 @@ jobs:
           hdiutil verify -quiet "dist/Daycove-$DAYCOVE_VERSION.dmg"
           (cd dist && shasum -a 256 -c "Daycove-$DAYCOVE_VERSION.dmg.sha256")
 
-      - name: Save installer
+      - name: Test notarization safeguards without Apple credentials
+        run: ./scripts/test-signing.sh "dist/Daycove-$DAYCOVE_VERSION.dmg"
+
+      - name: Save test installer
         uses: actions/upload-artifact@v6
         with:
-          name: daycove-${{ github.run_id }}-${{ github.run_attempt }}
+          name: daycove-adhoc-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             dist/Daycove-*.dmg
             dist/Daycove-*.dmg.sha256
           if-no-files-found: error
 
-  release:
-    name: Publish tagged release
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: verify
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
+  # Only the maintainer's Mac signs and submits builds. Independently
+  # verify the public download on a fresh Mac, with read-only permissions.
+  download:
+    name: Check public DMG and notarization
+    if: github.event_name == 'release'
+    runs-on: macos-15
+    timeout-minutes: 15
     steps:
-      - name: Download verified installer
-        uses: actions/download-artifact@v6
+      - uses: actions/checkout@v6
         with:
-          name: daycove-${{ github.run_id }}-${{ github.run_attempt }}
-          path: release
-
-      - name: Publish release
+          persist-credentials: false
+      - name: Download the published installer and check Apple's ticket
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+          DAYCOVE_EXPECTED_TEAM_ID: ${{ vars.DAYCOVE_EXPECTED_TEAM_ID }}
         shell: bash
         run: |
-          cat > release-notes.md <<'NOTES'
-          **macOS 13+ · Apple silicon and Intel · English / 简体中文**
-
-          Download the DMG and drag Daycove to Applications. Open Reminders
-          and turn on only what you want. The app starts in Minimal mode.
-
-          下载 DMG，将息屿拖入「应用程序」。首次打开默认使用极简模式，
-          请在「提醒安排」中按需开启提醒。
-
-          This build uses an ad hoc signature and has no Apple notarization.
-          Check the SHA-256 file and review [Apple's guidance](https://support.apple.com/en-us/102445)
-          if macOS blocks launch. Only open a copy you trust.
-
-          此版本采用临时签名，未经 Apple 公证。请核对 SHA-256。
-          如果 macOS 拦截启动，请参阅 [Apple 指南](https://support.apple.com/zh-cn/102445)，只打开你信任的副本。
-          NOTES
-          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "Release already exists. Keeping its original installer and checksum."
-          else
-            gh release create "$GITHUB_REF_NAME" release/*.dmg release/*.sha256 \
-              --verify-tag --title "Daycove ${GITHUB_REF_NAME#v}" \
-              --notes-file release-notes.md --repo "$GITHUB_REPOSITORY"
-          fi
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          name="Daycove-${TAG#v}.dmg"
+          cd "$RUNNER_TEMP"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -p "$name" -p "$name.sha256"
+          [[ "$(shasum -a 256 "$name")" == "$(cat "$name.sha256")" ]]
+          "$GITHUB_WORKSPACE/scripts/verify-notarized.sh" "$name"

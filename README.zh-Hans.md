@@ -79,7 +79,9 @@ swift run --disable-sandbox --configuration release XiYuCoreTests
 ./scripts/package-release.sh --universal
 ```
 
-界面渲染需要 Mac 图形会话。通用版应用、DMG 与校验文件输出到 `dist/`。同版本安装包已存在时脚本会停止，可用 `--output-dir` 另选目录。
+界面渲染需要 Mac 图形会话。临时签名的测试版应用、DMG 与校验文件输出到 `dist/`。同版本安装包已存在时脚本会停止，可用 `--output-dir` 另选目录。
+
+维护者发布官网安装包前，请查看 [Developer ID 签名和公证指南](Docs/Signing.md)。推送标签只会触发测试和构建。每次正式发布后，GitHub Actions 会在新的 Mac 环境中重新下载并验证安装包。
 
 ## 产品官网
 

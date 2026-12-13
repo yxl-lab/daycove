@@ -2,3 +2,15 @@
 .swiftpm/
 dist/
 .DS_Store
+# Signing identities, App Store Connect keys and certificate requests stay local.
+*.p12
+*.pfx
+*.p8
+*.key
+*.pem
+*.cer
+*.certSigningRequest
+*.keychain
+*.keychain-db
+.env
+.env.*
